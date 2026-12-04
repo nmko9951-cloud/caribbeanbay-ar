@@ -27,8 +27,8 @@
   #intro{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
   .hero .logo{display:block;width:100%;max-width:520px;height:auto}
   .hero hr{border:0;border-top:2px solid var(--ink);width:62%;margin:16px 0 10px}
-  .kicker{margin:0;font-size:14px;line-height:1.45;font-weight:500}
-  .kicker b{display:block;font-weight:700;letter-spacing:.02em}
+  .kicker{margin:0;font-size:15px;line-height:1.45;font-weight:500}
+  .kicker b{display:block;font-weight:900;font-size:clamp(24px,7.4vw,30px);letter-spacing:-.01em;line-height:1.2;margin-bottom:4px;color:var(--blue)}
   .rings{align-self:center;width:min(70vw,320px);aspect-ratio:1}
   .copy{font-size:15px;line-height:1.6}
   .copy b{font-size:22px;display:block;margin-bottom:6px;letter-spacing:-.01em}
@@ -118,7 +118,7 @@
   <header class="hero">
     <img class="logo" src="logo.png" width="1200" height="199" alt="CARIBBEANBAY">
     <hr>
-    <p class="kicker"><b>FLOAT · RUSH · WAVE</b>움직이는 포스터</p>
+    <p class="kicker"><b>시원하게 떠나자!!!</b>물에 뛰어들 준비 됐나요?</p>
   </header>
   <svg class="rings" viewBox="-100 -100 200 200" aria-hidden="true">
     <g fill="none" stroke="#0142FE" stroke-width="7">
@@ -128,20 +128,20 @@
     </g>
   </svg>
   <div>
-    <p class="copy"><b>카메라를 포스터에 비춰 보세요</b>세 포스터 중 어느 것이든 화면 안에 들어오면 물결이 움직이기 시작해요.</p>
-    <button class="btn" id="start">카메라로 보기</button>
+    <p class="copy"><b>포스터에 카메라를 대 보세요</b>파도가 살아 움직여요!</p>
+    <button class="btn" id="start">카메라로 포스터 비추기</button>
     <div class="row2">
       <button class="btn line" id="openMap">파크 맵</button>
       <button class="btn line" id="openCard">오늘의 포토 카드</button>
     </div>
-    <button class="btn ghost" id="noCam">카메라 없이 영상으로 보기</button>
+    <button class="btn ghost" id="noCam">카메라 없이 영상만 볼래요</button>
   </div>
 </section>
 
 <section class="screen" id="mapScreen" hidden>
   <header class="mhead">
     <button class="mback" id="mapBack" aria-label="처음 화면으로">←</button>
-    <div><b>PARK MAP</b><span>구역을 누르면 움직이는 포스터가 열려요</span></div>
+    <div><b>PARK MAP</b><span>구역을 누르면 그곳 포스터가 움직여요</span></div>
   </header>
   <div class="mwrap" id="mwrap">
     <div class="mzoom">
@@ -161,19 +161,19 @@
     <button class="zone" data-v="wave"><i style="background:#EE8A6B"></i><div><b>WAVE</b><span>다시 만난 해 질 녘</span></div><em>포스터 보기 ▶</em></button>
   </div>
   <div class="facil">
-    <h3>지도 속 아이콘</h3>
+    <h3>지도 아이콘</h3>
     <ul><li>☂ 쉼터</li><li>🍴 식당</li><li>🚻 화장실</li><li>🏊 수영장</li><li>↑ 입구</li></ul>
-    <p>포스터 앞에서는 처음 화면의 ‘카메라로 보기’로 포스터를 비춰 보세요.</p>
+    <p>포스터 앞이라면 처음 화면에서 ‘카메라로 포스터 비추기’를 눌러 보세요.</p>
   </div>
 </section>
 
 <section class="screen" id="cardScreen" hidden>
   <header class="mhead">
     <button class="mback" id="cardBack" aria-label="처음 화면으로">←</button>
-    <div><b>오늘의 포토 카드</b><span>사진을 넣어 오늘의 하루를 한 장에 남겨요</span></div>
+    <div><b>오늘의 포토 카드</b><span>사진 세 장으로 오늘 하루를 남겨요</span></div>
   </header>
   <div class="pcwrap">
-    <canvas id="pc" aria-label="포토 카드 미리보기. 빈 칸을 누르면 사진을 고를 수 있어요."></canvas>
+    <canvas id="pc" aria-label="포토 카드 미리보기. 빈 칸을 누르면 사진을 넣을 수 있어요."></canvas>
     <div class="pchit" data-k="float" style="left:8.89%;top:17.72%;width:35.14%;height:25.44%"></div>
     <div class="pchit" data-k="rush"  style="left:54.44%;top:17.72%;width:35.14%;height:25.44%"></div>
     <div class="pchit" data-k="wave"  style="left:8.89%;top:53.84%;width:81.46%;height:25.44%"></div>
@@ -184,14 +184,14 @@
     <button data-k="wave">3. WAVE<em>사진 넣기</em></button>
   </div>
   <p class="pcnote" id="pcHint"></p>
-  <label class="pcfield">한 줄의 기억<input id="pcMemo" maxlength="30" placeholder="오늘 우리, 이렇게 놀았어." autocomplete="off"></label>
+  <label class="pcfield">오늘의 한 줄<input id="pcMemo" maxlength="30" placeholder="오늘 우리, 이렇게 놀았어." autocomplete="off"></label>
   <label class="pcfield">날짜<input id="pcDate" type="date"></label>
   <div class="pcshare">
-    <button class="btn insta" id="pcInsta" disabled>인스타그램에 공유하기</button>
+    <button class="btn insta" id="pcInsta" disabled>인스타그램에 올리기</button>
     <button class="btn kakao" id="pcKakao" disabled>카카오톡으로 보내기</button>
     <button class="btn line" id="pcSave" disabled>사진 앱에 저장하기</button>
   </div>
-  <p class="pcnote">사진은 이 휴대폰 안에서만 쓰이고, 어디에도 올라가지 않아요.</p>
+  <p class="pcnote">사진은 이 휴대폰 밖으로 나가지 않아요.</p>
   <div class="pcend"></div>
   <div class="pctoast" id="pcToast" role="status" hidden></div>
   <input type="file" id="pcFile" accept="image/*" hidden>
@@ -200,12 +200,12 @@
 <section class="screen" id="viewer" hidden>
   <video id="flat" src="float.mp4" muted loop playsinline></video>
   <div class="pick" id="pick"><button data-v="float">FLOAT</button><button data-v="rush">RUSH</button><button data-v="wave">WAVE</button></div>
-  <button class="btn" id="back">처음으로</button>
+  <button class="btn" id="back">처음 화면으로</button>
 </section>
 
 <div class="hud" id="hud" hidden>
   <div class="frame"></div>
-  <div class="hint">포스터를 테두리 안에 맞춰 주세요</div>
+  <div class="hint">포스터가 테두리 안에 들어오게 비춰 보세요</div>
 </div>
 <div class="tag" id="tag"></div>
 <div class="status" id="status" hidden></div>
@@ -259,7 +259,7 @@
   const showScreen = id => { ['intro', 'viewer', 'mapScreen', 'cardScreen'].forEach(k => $(k).hidden = k !== id); };
   let backTo = 'intro';
   const openPoster = (key, from) => {
-    backTo = from; $('back').textContent = from === 'mapScreen' ? '지도로 돌아가기' : '처음으로';
+    backTo = from; $('back').textContent = from === 'mapScreen' ? '지도로 돌아가기' : '처음 화면으로';
     showScreen('viewer'); setFlat(key);
   };
   $('noCam').onclick = () => openPoster('float', 'intro');
@@ -281,25 +281,25 @@
   const say = (title, body, retry) => {
     const s = $('status'); s.hidden = !title;
     if (!title) return;
-    s.innerHTML = `<b>${title}</b>${body}` + (retry ? `<button class="btn" onclick="location.reload()">처음부터 다시</button>` : '');
+    s.innerHTML = `<b>${title}</b>${body}` + (retry ? `<button class="btn" onclick="location.reload()">다시 해보기</button>` : '');
   };
   const cameraHelp = name => {
-    if (IN_APP) return ['앱 안에서는 카메라를 쓸 수 없어요',
-      `오른쪽 위(또는 아래) 메뉴에서 <b style="display:inline;font-size:inherit">${IOS ? 'Safari로 열기' : '다른 브라우저로 열기'}</b>를 눌러 주세요.`];
+    if (IN_APP) return ['여기서는 카메라를 쓸 수 없어요',
+      `메뉴에서 <b style="display:inline;font-size:inherit">${IOS ? 'Safari로 열기' : '다른 브라우저로 열기'}</b>를 누르면 바로 볼 수 있어요.`];
     if (name === 'NotAllowedError' || name === 'SecurityError') return ['카메라 권한이 꺼져 있어요', IOS
-      ? '주소창 왼쪽 <b style="display:inline;font-size:inherit">aA</b> → 웹 사이트 설정 → 카메라를 <b style="display:inline;font-size:inherit">허용</b>으로 바꾼 뒤 다시 시도해 주세요. 그래도 안 되면 아이폰 설정 → 앱 → Safari → 카메라를 ‘확인’이나 ‘허용’으로 바꿔 주세요.'
-      : '주소창 왼쪽 자물쇠 아이콘 → 권한 → 카메라를 허용으로 바꾼 뒤 다시 시도해 주세요.'];
+      ? '주소창 왼쪽 <b style="display:inline;font-size:inherit">aA</b> → 웹 사이트 설정에서 카메라를 <b style="display:inline;font-size:inherit">허용</b>으로 바꾸고 다시 해 보세요. 그래도 안 되면 아이폰 설정 → 앱 → Safari → 카메라를 확인해 보세요.'
+      : '주소창 왼쪽 자물쇠 → 권한에서 카메라를 허용으로 바꾸고 다시 해 보세요.'];
     if (name === 'NotReadableError' || name === 'AbortError') return ['다른 앱이 카메라를 쓰고 있어요',
-      '카메라·영상통화 앱을 모두 닫은 뒤 다시 시도해 주세요.'];
-    if (name === 'NotFoundError' || name === 'OverconstrainedError') return ['카메라를 찾지 못했어요', '카메라가 있는 휴대폰에서 열어 주세요.'];
-    return ['카메라를 열 수 없어요', '사파리(아이폰)나 크롬(안드로이드)에서 주소를 직접 열어 주세요.'];
+      '카메라나 영상통화 앱을 닫고 다시 해 보세요.'];
+    if (name === 'NotFoundError' || name === 'OverconstrainedError') return ['카메라를 찾지 못했어요', '카메라가 있는 휴대폰으로 열어 보세요.'];
+    return ['카메라를 열지 못했어요', '아이폰은 Safari, 안드로이드는 Chrome에서 열어 보세요.'];
   };
   if (IN_APP) say(...cameraHelp('inapp'));
 
   $('start').onclick = async () => {
     // 1) 버튼을 누른 그 순간에 카메라 권한부터 받는다 (아이폰은 이렇게 해야 권한 창이 확실히 뜬다)
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say(...cameraHelp('unsupported'), true); return; }
-    say('카메라를 켜는 중…', '권한을 묻는 창이 뜨면 ‘허용’을 눌러 주세요.');
+    say('카메라를 켜고 있어요', '‘허용’을 누르면 바로 시작해요.');
     try {
       const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment' } });
       s.getTracks().forEach(t => t.stop());
@@ -307,7 +307,7 @@
       const [t, b] = cameraHelp(e && e.name);
       say(t, b + `<br><code>${(e && e.name) || 'Error'}</code>`, true); return;
     }
-    say('포스터 인식 준비 중…', '처음 한 번은 몇 초 걸려요.');
+    say('포스터를 찾을 준비를 하고 있어요', '처음에만 몇 초 걸려요.');
     $('intro').hidden = true; $('hud').hidden = false;
     const h = (1684 / 1190).toFixed(4);
     document.body.insertAdjacentHTML('beforeend', `

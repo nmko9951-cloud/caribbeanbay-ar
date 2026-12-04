@@ -64,7 +64,7 @@
       ctx.fillText(memo, MEMO.x, MEMO.base);
     } else if (!forExport) {
       ctx.fillStyle = 'rgba(28,28,46,.35)'; ctx.font = `500 ${MEMO.size}px 'Noto Sans KR', sans-serif`;
-      ctx.fillText('한 줄의 기억을 적어 주세요', MEMO.x, MEMO.base);
+      ctx.fillText('오늘의 한 줄을 적어 보세요', MEMO.x, MEMO.base);
     }
     if (!forExport && !quiet) updateChips();
   }
@@ -78,8 +78,8 @@
     ['pcInsta', 'pcKakao', 'pcSave'].forEach(id => $(id).disabled = n === 0);
     document.querySelectorAll('.pchit').forEach(h => h.classList.toggle('filled', !!photos[h.dataset.k]));
     if (n) scheduleExport();
-    $('pcHint').textContent = n === 0 ? '사진을 한 장 이상 넣으면 저장할 수 있어요.'
-      : n < 3 ? `${3 - n}칸이 비어 있어요. 빈 칸은 카드 무늬 그대로 저장돼요.` : '사진을 끌어서 보이는 부분을 옮길 수 있어요.';
+    $('pcHint').textContent = n === 0 ? '사진을 한 장만 넣어도 카드를 저장할 수 있어요.'
+      : n < 3 ? `빈 칸이 ${3 - n}개 있어요. 그대로 저장하면 카드 무늬로 채워져요.` : '사진을 끌면 보이는 부분을 옮길 수 있어요.';
   }
 
   // 큰 사진은 줄여서 보관 (메모리·속도)
@@ -93,7 +93,7 @@
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
         const out = new Image(); out.onload = () => res(out); out.src = c.toDataURL('image/jpeg', 0.92);
       };
-      img.onerror = () => rej(new Error('사진을 열 수 없어요'));
+      img.onerror = () => rej(new Error('사진을 열지 못했어요. 다른 사진을 골라 보세요.'));
       img.src = url;
     });
   }
@@ -159,10 +159,10 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   async function share(kind) {
-    if (!file) { toast('카드를 만드는 중이에요. 잠시 후 다시 눌러 주세요.', 2500); scheduleExport(); return; }
+    if (!file) { toast('카드를 만들고 있어요. 잠시 후 다시 눌러 보세요.', 2500); scheduleExport(); return; }
     const guide = {
-      insta: '공유 창에서 <b>Instagram</b>을 고르면 스토리나 피드에 올릴 수 있어요. 목록에 없으면 오른쪽 끝 ‘더 보기’를 눌러 주세요.',
-      kakao: '공유 창에서 <b>카카오톡</b>을 고르고 보낼 친구나 채팅방을 선택해 주세요.',
+      insta: '공유 창에서 <b>Instagram</b>을 고르면 스토리나 피드에 올릴 수 있어요. 안 보이면 오른쪽 끝 ‘더보기’를 눌러 보세요.',
+      kakao: '공유 창에서 <b>카카오톡</b>을 고르고, 보낼 친구를 선택하면 돼요.',
       save: '공유 창에서 <b>이미지 저장</b>을 누르면 사진 앱에 저장돼요.',
     }[kind];
     if (canShareFile()) {
@@ -172,14 +172,15 @@
         $('pcToast').hidden = true;
       } catch (e) {
         if (e && e.name === 'AbortError') { $('pcToast').hidden = true; return; }
-        download(); toast('공유 창을 열 수 없어서 이미지로 내려받았어요. 사진 앱이나 파일에서 골라 올려 주세요.');
+        download(); toast('공유 창을 열지 못해서 이미지로 저장했어요. 사진 앱에서 골라 올려 보세요.');
       }
       return;
     }
     download();
     toast(IN_APP
-      ? '앱 안 브라우저에서는 바로 공유가 안 돼요. 내려받은 이미지를 앨범에서 골라 올려 주세요. 메뉴에서 ‘Safari로 열기’를 하면 바로 공유할 수 있어요.'
-      : `카드를 이미지로 내려받았어요. ${kind === 'kakao' ? '카카오톡' : kind === 'insta' ? '인스타그램' : '앨범'}에서 이 이미지를 골라 올려 주세요.`, 7000);
+      ? '이 앱에서는 바로 공유할 수 없어서 이미지로 저장했어요. 메뉴에서 ‘Safari로 열기’를 누르면 바로 공유할 수 있어요.'
+      : kind === 'save' ? '카드를 이미지로 저장했어요. 다운로드 폴더나 앨범에서 확인해 보세요.'
+      : `카드를 이미지로 저장했어요. ${kind === 'kakao' ? '카카오톡' : '인스타그램'}에서 이 이미지를 골라 올려 보세요.`, 7000);
   }
   $('pcInsta').onclick = () => share('insta');
   $('pcKakao').onclick = () => share('kakao');

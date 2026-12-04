@@ -85,7 +85,20 @@
   .row2 .btn.line{margin-top:0;padding:16px 8px;font-size:16px}
   /* 오늘의 포토 카드 */
   #cardScreen{justify-content:flex-start;gap:16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
-  #pc{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 2px var(--ink);touch-action:none;cursor:pointer;flex:none}
+  .pcwrap{position:relative;flex:none;width:100%;max-width:min(100%,58vh);align-self:center}
+  #pc{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 2px var(--ink)}
+  /* 사진 칸 위에 투명한 터치 영역: 빈 칸은 스크롤 그대로, 사진이 든 칸만 끌어서 위치 옮기기 */
+  .pchit{position:absolute;touch-action:pan-y;cursor:pointer;border-radius:4px}
+  .pchit.filled{touch-action:none;cursor:grab}
+  .pcshare{display:grid;gap:10px}
+  .pcshare .btn{margin:0}
+  .btn.insta{background:linear-gradient(90deg,#F58529,#DD2A7B 45%,#8134AF 75%,#515BD4);color:#fff}
+  .btn.kakao{background:#FEE500;color:#191919}
+  .pcshare .btn:disabled{opacity:.4}
+  .pctoast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;background:var(--ink);color:var(--sand);
+    border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+  .pctoast[hidden]{display:none}
+  .pcend{flex:none;height:calc(56px + env(safe-area-inset-bottom))}   /* 사파리는 스크롤 영역 아래 여백을 무시해서 빈 블록으로 공간 확보 */
   .pcslots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .pcslots button{appearance:none;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:12px;padding:10px 4px;
     font:700 14px/1.2 'Noto Sans KR',sans-serif;cursor:pointer}
@@ -95,7 +108,6 @@
   .pcfield{display:grid;gap:6px;font-size:13px;font-weight:700}
   .pcfield input{font:500 16px 'Noto Sans KR',sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px 14px;width:100%;box-sizing:border-box}
   .pcnote{font-size:13px;line-height:1.5;opacity:.75;margin:0}
-  #pcSave:disabled{opacity:.4}
   a-scene{position:fixed;inset:0}
   .a-enter-vr,.a-enter-ar,.a-enter-vr-button,.a-enter-ar-button{display:none!important}
 </style>
@@ -160,7 +172,12 @@
     <button class="mback" id="cardBack" aria-label="처음 화면으로">←</button>
     <div><b>오늘의 포토 카드</b><span>사진을 넣어 오늘의 하루를 한 장에 남겨요</span></div>
   </header>
-  <canvas id="pc" aria-label="포토 카드 미리보기. 빈 칸을 누르면 사진을 고를 수 있어요."></canvas>
+  <div class="pcwrap">
+    <canvas id="pc" aria-label="포토 카드 미리보기. 빈 칸을 누르면 사진을 고를 수 있어요."></canvas>
+    <div class="pchit" data-k="float" style="left:8.89%;top:17.72%;width:35.14%;height:25.44%"></div>
+    <div class="pchit" data-k="rush"  style="left:54.44%;top:17.72%;width:35.14%;height:25.44%"></div>
+    <div class="pchit" data-k="wave"  style="left:8.89%;top:53.84%;width:81.46%;height:25.44%"></div>
+  </div>
   <div class="pcslots" id="pcSlots">
     <button data-k="float">1. FLOAT<em>사진 넣기</em></button>
     <button data-k="rush">2. RUSH<em>사진 넣기</em></button>
@@ -169,8 +186,14 @@
   <p class="pcnote" id="pcHint"></p>
   <label class="pcfield">한 줄의 기억<input id="pcMemo" maxlength="30" placeholder="오늘 우리, 이렇게 놀았어." autocomplete="off"></label>
   <label class="pcfield">날짜<input id="pcDate" type="date"></label>
-  <button class="btn" id="pcSave" disabled>카드 저장 · 공유하기</button>
+  <div class="pcshare">
+    <button class="btn insta" id="pcInsta" disabled>인스타그램에 공유하기</button>
+    <button class="btn kakao" id="pcKakao" disabled>카카오톡으로 보내기</button>
+    <button class="btn line" id="pcSave" disabled>사진 앱에 저장하기</button>
+  </div>
   <p class="pcnote">사진은 이 휴대폰 안에서만 쓰이고, 어디에도 올라가지 않아요.</p>
+  <div class="pcend"></div>
+  <div class="pctoast" id="pcToast" role="status" hidden></div>
   <input type="file" id="pcFile" accept="image/*" hidden>
 </section>
 

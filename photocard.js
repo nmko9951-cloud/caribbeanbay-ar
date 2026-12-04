@@ -30,7 +30,7 @@
     return { dx: s.x - (dw - s.w) * ox, dy: s.y - (dh - s.h) * oy, dw, dh };
   }
 
-  function draw(forExport) {
+  function draw(forExport, quiet) {
     if (!tpl.complete || !tpl.naturalWidth) return;
     ctx.drawImage(tpl, 0, 0, W, H);
     for (const s of SLOTS) {
@@ -66,7 +66,7 @@
       ctx.fillStyle = 'rgba(28,28,46,.35)'; ctx.font = `500 ${MEMO.size}px 'Noto Sans KR', sans-serif`;
       ctx.fillText('한 줄의 기억을 적어 주세요', MEMO.x, MEMO.base);
     }
-    updateChips();
+    if (!forExport && !quiet) updateChips();
   }
 
   function updateChips() {
@@ -75,7 +75,9 @@
       b.querySelector('em').textContent = on ? '바꾸기' : '사진 넣기';
     });
     const n = Object.keys(photos).length;
-    $('pcSave').disabled = n === 0;
+    ['pcInsta', 'pcKakao', 'pcSave'].forEach(id => $(id).disabled = n === 0);
+    document.querySelectorAll('.pchit').forEach(h => h.classList.toggle('filled', !!photos[h.dataset.k]));
+    if (n) scheduleExport();
     $('pcHint').textContent = n === 0 ? '사진을 한 장 이상 넣으면 저장할 수 있어요.'
       : n < 3 ? `${3 - n}칸이 비어 있어요. 빈 칸은 카드 무늬 그대로 저장돼요.` : '사진을 끌어서 보이는 부분을 옮길 수 있어요.';
   }
@@ -105,43 +107,83 @@
   document.querySelectorAll('#pcSlots button').forEach(b => b.onclick = () => pick(b.dataset.k));
   $('pcMemo').addEventListener('input', () => draw(false));
   $('pcDate').addEventListener('change', () => draw(false));
+  $('pcMemo').addEventListener('change', () => draw(false));
 
-  // 미리보기 위에서: 빈 칸을 누르면 사진 고르기, 사진이 있는 칸은 끌어서 위치 옮기기(그냥 누르면 바꾸기)
+  // 미리보기의 사진 칸: 빈 칸을 누르면 사진 고르기, 사진이 든 칸은 끌어서 위치 옮기기(그냥 누르면 바꾸기).
+  // 칸 밖이나 빈 칸에서 위아래로 밀면 화면이 스크롤된다.
   const toCard = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
-  const hit = pt => SLOTS.find(s => pt.x >= s.x && pt.x <= s.x + s.w && pt.y >= s.y && pt.y <= s.y + s.h);
   let drag = null;
-  cv.addEventListener('pointerdown', e => {
-    const s = hit(toCard(e)); if (!s) return;
-    drag = { s, start: toCard(e), moved: false, p: photos[s.key], o: photos[s.key] && { ox: photos[s.key].ox, oy: photos[s.key].oy } };
-    cv.setPointerCapture(e.pointerId);
+  document.querySelectorAll('.pchit').forEach(el => {
+    const s = SLOTS.find(x => x.key === el.dataset.k);
+    el.addEventListener('pointerdown', e => {
+      drag = { s, start: toCard(e), moved: false, p: photos[s.key], o: photos[s.key] && { ox: photos[s.key].ox, oy: photos[s.key].oy } };
+      if (drag.p) el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', e => {
+      if (!drag || !drag.p) return;
+      const pt = toCard(e), dx = pt.x - drag.start.x, dy = pt.y - drag.start.y;
+      if (Math.hypot(dx, dy) > 12) drag.moved = true;
+      if (!drag.moved) return;
+      const c = cover(drag.p.img, drag.s, 0, 0), ex = c.dw - drag.s.w, ey = c.dh - drag.s.h;
+      drag.p.ox = ex > 0 ? Math.min(1, Math.max(0, drag.o.ox - dx / ex)) : 0.5;
+      drag.p.oy = ey > 0 ? Math.min(1, Math.max(0, drag.o.oy - dy / ey)) : 0.5;
+      draw(false); e.preventDefault();
+    });
+    el.addEventListener('pointerup', () => { if (drag && !drag.moved) pick(drag.s.key); drag = null; });
+    el.addEventListener('pointercancel', () => { drag = null; });   // 빈 칸에서 스크롤로 바뀐 경우
   });
-  cv.addEventListener('pointermove', e => {
-    if (!drag || !drag.p) return;
-    const pt = toCard(e), dx = pt.x - drag.start.x, dy = pt.y - drag.start.y;
-    if (Math.hypot(dx, dy) > 12) drag.moved = true;
-    if (!drag.moved) return;
-    const c = cover(drag.p.img, drag.s, 0, 0), ex = c.dw - drag.s.w, ey = c.dh - drag.s.h;
-    drag.p.ox = ex > 0 ? Math.min(1, Math.max(0, drag.o.ox - dx / ex)) : 0.5;
-    drag.p.oy = ey > 0 ? Math.min(1, Math.max(0, drag.o.oy - dy / ey)) : 0.5;
-    draw(false); e.preventDefault();
-  });
-  cv.addEventListener('pointerup', () => { if (drag && !drag.moved) pick(drag.s.key); drag = null; });
-  cv.addEventListener('pointercancel', () => { drag = null; });
 
   // 저장·공유
-  $('pcSave').onclick = async () => {
-    draw(true);
-    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92));
-    draw(false);
-    const name = `caribbeanbay-photocard-${($('pcDate').value || today())}.jpg`;
-    const file = new File([blob], name, { type: 'image/jpeg' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: '오늘의 포토 카드', text: '#캐리비안베이 #오늘의포토카드' }); return; }
-      catch (e) { if (e && e.name === 'AbortError') return; }
-    }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  // 아이폰은 공유 창을 '버튼을 누른 그 순간'에만 열어 준다. 그래서 카드 이미지를 미리 만들어 두고, 누르면 바로 공유한다.
+  let file = null, exportTimer = 0;
+  const fileName = () => `caribbeanbay-photocard-${($('pcDate').value || today())}.jpg`;
+  function scheduleExport() {
+    clearTimeout(exportTimer);
+    exportTimer = setTimeout(() => {
+      if (!Object.keys(photos).length) { file = null; return; }
+      draw(true);                                                  // 안내 문구 없는 저장용 그림
+      cv.toBlob(b => { file = b && new File([b], fileName(), { type: 'image/jpeg' }); }, 'image/jpeg', 0.92);   // 그리는 순간의 그림을 가져감
+      draw(false, true);
+    }, 250);
+  }
+  const ua = navigator.userAgent;
+  const IN_APP = /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER|DaumApps|everytimeApp/i.test(ua);
+  let toastTimer = 0;
+  const toast = (msg, ms = 4500) => {
+    const t = $('pcToast'); t.innerHTML = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, ms);
   };
+  const canShareFile = () => !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+  function download() {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  async function share(kind) {
+    if (!file) { toast('카드를 만드는 중이에요. 잠시 후 다시 눌러 주세요.', 2500); scheduleExport(); return; }
+    const guide = {
+      insta: '공유 창에서 <b>Instagram</b>을 고르면 스토리나 피드에 올릴 수 있어요. 목록에 없으면 오른쪽 끝 ‘더 보기’를 눌러 주세요.',
+      kakao: '공유 창에서 <b>카카오톡</b>을 고르고 보낼 친구나 채팅방을 선택해 주세요.',
+      save: '공유 창에서 <b>이미지 저장</b>을 누르면 사진 앱에 저장돼요.',
+    }[kind];
+    if (canShareFile()) {
+      toast(guide, 6000);
+      try {
+        await navigator.share({ files: [file], text: kind === 'save' ? undefined : '오늘 우리, 이렇게 놀았어. #캐리비안베이 #오늘의포토카드' });
+        $('pcToast').hidden = true;
+      } catch (e) {
+        if (e && e.name === 'AbortError') { $('pcToast').hidden = true; return; }
+        download(); toast('공유 창을 열 수 없어서 이미지로 내려받았어요. 사진 앱이나 파일에서 골라 올려 주세요.');
+      }
+      return;
+    }
+    download();
+    toast(IN_APP
+      ? '앱 안 브라우저에서는 바로 공유가 안 돼요. 내려받은 이미지를 앨범에서 골라 올려 주세요. 메뉴에서 ‘Safari로 열기’를 하면 바로 공유할 수 있어요.'
+      : `카드를 이미지로 내려받았어요. ${kind === 'kakao' ? '카카오톡' : kind === 'insta' ? '인스타그램' : '앨범'}에서 이 이미지를 골라 올려 주세요.`, 7000);
+  }
+  $('pcInsta').onclick = () => share('insta');
+  $('pcKakao').onclick = () => share('kakao');
+  $('pcSave').onclick = () => share('save');
 
   // 글꼴이 준비된 뒤 다시 그리기 (처음엔 기본 글꼴로 그려질 수 있음)
   tpl.onload = () => draw(false);

@@ -1,0 +1,8 @@
+{
+  "name": "caribbeanbay-ar-target",
+  "private": true,
+  "type": "module",
+  "description": "포스터 PNG로 카메라 인식 파일(targets.mind)을 만든다",
+  "scripts": { "build": "node compile.mjs ../layers/float_poster.png ../layers/rush_poster.png ../layers/wave_poster.png ../../targets.mind" },
+  "dependencies": { "mind-ar": "1.2.5", "@tensorflow/tfjs": "4.22.0", "pngjs": "7.0.0" }
+}
